@@ -1,0 +1,198 @@
+{
+  "manifestVersion": 2,
+  "id": "tasks",
+  "name": "Tasks",
+  "version": "1.0.0",
+  "description": "See which Orca chats need a decision, which agents are working and what is ready to review across your workspaces.",
+  "engines": {
+    "orca": ">=1.4.291"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker/worker.ts",
+  "contributes": {
+    "commands": [
+      {
+        "id": "open",
+        "title": "Задачи: открыть"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "input",
+        "text": "Ждут",
+        "icon": "bell",
+        "tooltip": "Задачи: ждут ответа",
+        "command": "open"
+      },
+      {
+        "id": "tasks",
+        "text": "Задачи",
+        "icon": "layers",
+        "tooltip": "Задачи: открыть доску",
+        "command": "open"
+      }
+    ],
+    "panels": [
+      {
+        "id": "main",
+        "title": "Задачи",
+        "icon": "layers",
+        "entry": "src/panel/index.html",
+        "whenHidden": "keep"
+      }
+    ],
+    "events": [
+      {
+        "on": "agent.status.changed"
+      },
+      {
+        "on": "workspace.changed"
+      }
+    ],
+    "settings": [
+      {
+        "key": "density",
+        "title": "Плотность карточек",
+        "description": "Что показывать на карточке кроме статуса, названия, агента, таймера и действий. «Свои поля» берёт переключатели ниже.",
+        "type": "string",
+        "default": "standard",
+        "enum": [
+          "minimal",
+          "standard",
+          "full",
+          "custom"
+        ],
+        "enumLabels": [
+          "Минимум",
+          "Стандарт",
+          "Полно",
+          "Свои поля"
+        ]
+      },
+      {
+        "key": "cardThinking",
+        "title": "Уровень усилий",
+        "description": "Только при плотности «Свои поля».",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "cardProject",
+        "title": "Проект",
+        "description": "Только при плотности «Свои поля».",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "cardWorkspace",
+        "title": "Рабочее пространство",
+        "description": "Только при плотности «Свои поля».",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "cardBranch",
+        "title": "Ветка",
+        "description": "Только при плотности «Свои поля».",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "cardContext",
+        "title": "Заполнение контекста",
+        "description": "Кольцо, когда контекст заполнен больше чем на 80%. Только при плотности «Свои поля».",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "cardSubtasks",
+        "title": "Подзадачи на карточке",
+        "description": "Строки подзадач под карточкой чата. Только при плотности «Свои поля».",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "doneWindow",
+        "title": "Сколько показывать готовое и архив",
+        "type": "string",
+        "default": "7d",
+        "enum": [
+          "24h",
+          "7d",
+          "all"
+        ],
+        "enumLabels": [
+          "24 часа",
+          "7 дней",
+          "Всё"
+        ]
+      },
+      {
+        "key": "hideSubtasks",
+        "title": "Подзадачи внутри карточки чата",
+        "description": "Субагенты и чаты-исполнители видны строками на карточке своего чата. Отдельную карточку получает только подзадача, которая ждёт ответа в другой колонке или работает, когда чата-родителя нет на доске.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "showArchived",
+        "title": "Показывать архив",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "statusCount",
+        "title": "Числа в строке состояния",
+        "type": "string",
+        "default": "all",
+        "enum": [
+          "all",
+          "input-only",
+          "none"
+        ],
+        "enumLabels": [
+          "Ждут, в работе и проверить",
+          "Только ждут ответа",
+          "Без чисел"
+        ]
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "workspace:write"
+    },
+    {
+      "kind": "agent:read"
+    },
+    {
+      "kind": "history:read"
+    },
+    {
+      "kind": "agent:launch"
+    },
+    {
+      "kind": "settings:own"
+    },
+    {
+      "kind": "storage:own"
+    }
+  ],
+  "license": "MIT",
+  "icon": "assets/icon.png",
+  "cover": {
+    "path": "assets/cover.png",
+    "alt": "A compact board showing two chats waiting for input and three running tasks."
+  },
+  "screenshots": [
+    {
+      "path": "assets/detail.png",
+      "alt": "A wide board showing sample chats in four columns for input, work in progress, review and completion.",
+      "caption": "Expand the sidebar to compare work across projects."
+    }
+  ]
+}
