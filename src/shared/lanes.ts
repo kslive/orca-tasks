@@ -1,3 +1,4 @@
+import { tr, language } from './i18n.ts'
 // Правила доски — перенос client/tasks/data/index.ts (модификаторы карточки, порядок колонок,
 // карточки субагентов, окно «готово», фильтры и скрытие подзадач) и data/search.ts из Better
 // Paseo (MIT, © 2026 ABorakati). Порядок модификаторов тот же, что в refreshFinalCard:
@@ -46,12 +47,12 @@ export function shownSubagents(subagents: readonly ProviderSubagent[] | undefine
 }
 
 function subagentError(count: number): string {
-  return count === 1 ? 'Субагент завершился с ошибкой' : `Субагентов с ошибкой: ${count}`
+  return count === 1 ? tr('Субагент завершился с ошибкой') : tr('Субагентов с ошибкой: {0}', count)
 }
 
 /** Строка фактов субагента: «Explore · Opus 5.5 · 189k токенов». */
 export function subagentSubtitle(subagent: Pick<ProviderSubagent, 'type' | 'model' | 'tokens'>): string | null {
-  const parts = [subagent.type, subagent.model, subagent.tokens ? `${formatTokens(subagent.tokens)} токенов` : null].filter(Boolean)
+  const parts = [subagent.type, subagent.model, subagent.tokens ? tr('{0} токенов', formatTokens(subagent.tokens)) : null].filter(Boolean)
   return parts.length ? parts.join(' · ') : null
 }
 
@@ -62,7 +63,7 @@ function subagentChild(subagent: ProviderSubagent, parent: TaskCard): TaskChild 
   const endedAt = epoch(subagent.updatedAt)
   return {
     id: subagent.id,
-    title: subagent.description?.trim() || subagent.title?.trim() || 'Субагент',
+    title: subagent.description?.trim() || subagent.title?.trim() || tr('Субагент'),
     status: running ? 'running' : subagent.status === 'failed' ? 'failed' : 'done',
     kind: 'provider',
     subtitle: subagentSubtitle(subagent),
@@ -325,7 +326,7 @@ export function matchesTaskSearch(card: TaskCard, query: string, firstMessage?: 
   return query.split(/\s+/).filter(Boolean).every((word) => text.includes(word) || message.includes(word))
 }
 
-const compareText = (left: string, right: string) => left.localeCompare(right, 'ru', { numeric: true, sensitivity: 'base' })
+const compareText = (left: string, right: string) => left.localeCompare(right, language(), { numeric: true, sensitivity: 'base' })
 
 /** Ключ фильтра «рабочее пространство»: id, а у карточек без id — название проекта. */
 export function workspaceKey(card: TaskCard): string | null {

@@ -1,3 +1,4 @@
+import { tr } from '../shared/i18n.ts'
 // Где воркер берёт факты этого Мака: мост к Orca (src/bridge, общий модуль), свой читатель
 // журнала (journal.ts) и API хоста плагина. Всё только на чтение; ошибка одного источника не
 // роняет остальные — доска просто беднее.
@@ -191,7 +192,7 @@ export function createCollector(orca: OrcaWorkerApi, host: TaskHost, home: strin
         history(log)
       ])
       const journal = readJournalChats()
-      if (journal === null) log('Журнал чатов Orca не прочитан — закрытых чатов и времени ходов не будет')
+      if (journal === null) log(tr('Журнал чатов Orca не прочитан — закрытых чатов и времени ходов не будет'))
       const rows = list.chats.map(toLiveRow)
       const live = new Map(rows.filter((row) => row.kind === 'chat').map((row) => [row.sessionId, row]))
       const journalById = new Map((journal ?? []).map((chat) => [chat.sessionId, chat]))

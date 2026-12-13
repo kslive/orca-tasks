@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "tasks",
   "name": "Tasks",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "See chats and agent sessions from all Macs connected to Orca on one board. Filter by Mac, spot requests for input and review finished work.",
   "engines": {
     "orca": ">=1.4.291"
@@ -14,29 +14,29 @@
     "commands": [
       {
         "id": "open",
-        "title": "Задачи: открыть"
+        "title": "Open Tasks / Задачи: открыть"
       }
     ],
     "statusBarItems": [
       {
         "id": "input",
-        "text": "Ждут",
+        "text": "Waiting",
         "icon": "bell",
-        "tooltip": "Задачи: ждут ответа",
+        "tooltip": "Tasks waiting for input / Задачи: ждут ответа",
         "command": "open"
       },
       {
         "id": "tasks",
-        "text": "Задачи",
+        "text": "Tasks",
         "icon": "layers",
-        "tooltip": "Задачи: открыть доску",
+        "tooltip": "Open Tasks / Задачи: открыть доску",
         "command": "open"
       }
     ],
     "panels": [
       {
         "id": "main",
-        "title": "Задачи",
+        "title": "Tasks",
         "icon": "layers",
         "entry": "src/panel/index.html",
         "whenHidden": "keep"
@@ -53,8 +53,8 @@
     "settings": [
       {
         "key": "density",
-        "title": "Плотность карточек",
-        "description": "Что показывать на карточке кроме статуса, названия, агента, таймера и действий. «Свои поля» берёт переключатели ниже.",
+        "title": "Card density / Плотность карточек",
+        "description": "Select which fields to include alongside status, title, agent, timer and actions. Choose Custom to use the switches below. / Что показывать на карточке кроме статуса, названия, агента, таймера и действий. «Свои поля» берёт переключатели ниже.",
         "type": "string",
         "default": "standard",
         "enum": [
@@ -64,57 +64,57 @@
           "custom"
         ],
         "enumLabels": [
-          "Минимум",
-          "Стандарт",
-          "Полно",
-          "Свои поля"
+          "Minimal / Минимум",
+          "Standard / Стандарт",
+          "Full / Полно",
+          "Custom / Свои поля"
         ]
       },
       {
         "key": "cardThinking",
-        "title": "Уровень усилий",
-        "description": "Только при плотности «Свои поля».",
+        "title": "Reasoning effort / Уровень усилий",
+        "description": "Applies to Custom density. / Только при плотности «Свои поля».",
         "type": "boolean",
         "default": true
       },
       {
         "key": "cardProject",
-        "title": "Проект",
-        "description": "Только при плотности «Свои поля».",
+        "title": "Project / Проект",
+        "description": "Applies to Custom density. / Только при плотности «Свои поля».",
         "type": "boolean",
         "default": true
       },
       {
         "key": "cardWorkspace",
-        "title": "Рабочее пространство",
-        "description": "Только при плотности «Свои поля».",
+        "title": "Workspace / Рабочее пространство",
+        "description": "Applies to Custom density. / Только при плотности «Свои поля».",
         "type": "boolean",
         "default": true
       },
       {
         "key": "cardBranch",
-        "title": "Ветка",
-        "description": "Только при плотности «Свои поля».",
+        "title": "Branch / Ветка",
+        "description": "Applies to Custom density. / Только при плотности «Свои поля».",
         "type": "boolean",
         "default": true
       },
       {
         "key": "cardContext",
-        "title": "Заполнение контекста",
-        "description": "Кольцо, когда контекст заполнен больше чем на 80%. Только при плотности «Свои поля».",
+        "title": "Context usage / Заполнение контекста",
+        "description": "Show a ring when context usage exceeds 80% in Custom density. / Кольцо, когда контекст заполнен больше чем на 80%. Только при плотности «Свои поля».",
         "type": "boolean",
         "default": true
       },
       {
         "key": "cardSubtasks",
-        "title": "Подзадачи на карточке",
-        "description": "Строки подзадач под карточкой чата. Только при плотности «Свои поля».",
+        "title": "Subtasks on cards / Подзадачи на карточке",
+        "description": "Show subtasks below their parent chat in Custom density. / Строки подзадач под карточкой чата. Только при плотности «Свои поля».",
         "type": "boolean",
         "default": true
       },
       {
         "key": "doneWindow",
-        "title": "Сколько показывать готовое и архив",
+        "title": "Done and archive history / Сколько показывать готовое и архив",
         "type": "string",
         "default": "7d",
         "enum": [
@@ -123,27 +123,27 @@
           "all"
         ],
         "enumLabels": [
-          "24 часа",
-          "7 дней",
-          "Всё"
+          "24 hours / 24 часа",
+          "7 days / 7 дней",
+          "All time / Всё"
         ]
       },
       {
         "key": "hideSubtasks",
-        "title": "Подзадачи внутри карточки чата",
-        "description": "Субагенты и чаты-исполнители видны строками на карточке своего чата. Отдельную карточку получает только подзадача, которая ждёт ответа в другой колонке или работает, когда чата-родителя нет на доске.",
+        "title": "Group subtasks under their parent / Подзадачи внутри карточки чата",
+        "description": "Subagents and worker chats appear as rows. A subtask gets a separate card if it needs input in another column or is running while its parent is off the board. / Субагенты и чаты-исполнители видны строками на карточке своего чата. Отдельную карточку получает только подзадача, которая ждёт ответа в другой колонке или работает, когда чата-родителя нет на доске.",
         "type": "boolean",
         "default": true
       },
       {
         "key": "showArchived",
-        "title": "Показывать архив",
+        "title": "Show archive / Показывать архив",
         "type": "boolean",
         "default": true
       },
       {
         "key": "statusCount",
-        "title": "Числа в строке состояния",
+        "title": "Status bar counts / Числа в строке состояния",
         "type": "string",
         "default": "all",
         "enum": [
@@ -152,9 +152,25 @@
           "none"
         ],
         "enumLabels": [
-          "Ждут, в работе и проверить",
-          "Только ждут ответа",
-          "Без чисел"
+          "Waiting, running and review / Ждут, в работе и проверить",
+          "Waiting only / Только ждут ответа",
+          "No counts / Без чисел"
+        ]
+      },
+      {
+        "key": "language",
+        "title": "Language / Язык",
+        "type": "string",
+        "default": "auto",
+        "enum": [
+          "auto",
+          "en",
+          "ru"
+        ],
+        "enumLabels": [
+          "Match Orca / Как в Orca",
+          "English",
+          "Русский"
         ]
       }
     ]
@@ -193,6 +209,16 @@
       "path": "assets/detail.png",
       "alt": "A board with local and remote chats, grouped by status and labeled by Mac.",
       "caption": "Compare tasks from all your paired Macs in Orca."
+    },
+    {
+      "path": "assets/ru-cover.png",
+      "alt": "Доска с ожидающими ответа и активными чатами.",
+      "caption": "Сразу видно, где требуется ответ."
+    },
+    {
+      "path": "assets/ru-detail.png",
+      "alt": "Чаты с разных Маков сгруппированы по состоянию.",
+      "caption": "Одна доска для всех Маков, подключённых к Orca."
     }
   ]
 }

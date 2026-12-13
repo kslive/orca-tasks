@@ -1,3 +1,4 @@
+import { tr } from './i18n.ts'
 // Времена карточки от часов — перенос client/tasks/cards/card-time.ts из Better Paseo
 // (MIT, © 2026 ABorakati): таймер внизу карточки, начало хода, «сколько назад закончилось».
 // Чистые функции: карточка, её строки подзадач и подзадачи в подробностях считают одинаково.
@@ -81,7 +82,7 @@ export function cardTimer(card: Timed, now: number, short = false): TimerView | 
   }
   if (turnRunning(card)) {
     const ran = since(timing.turnStartedAt, now)
-    return ran === null ? { text: 'Запускается', tone: 'running' } : { text: formatDuration(ran), tone: 'muted' }
+    return ran === null ? { text: tr('Запускается'), tone: 'running' } : { text: formatDuration(ran), tone: 'muted' }
   }
   // Ждущая подзадачи карточка считает их работу как свой ход.
   const working = since(subtasksStartedAt(card), now)
@@ -107,17 +108,17 @@ export function timerHint(card: Timed, now: number): string | null {
   const stamp = (iso: string | null) => (since(iso, now) === null ? null : formatFullStamp(new Date(iso!), new Date(now)))
   if (card.lane === 'needs_input') {
     const at = stamp(timing.attentionAt) ?? stamp(timing.turnStartedAt)
-    return at === null ? null : `Ждёт ответа с ${at}`
+    return at === null ? null : tr('Ждёт ответа с {0}', at)
   }
   if (turnRunning(card)) {
     const ran = since(timing.turnStartedAt, now)
-    return ran === null ? 'Запускается' : `Ход идёт ${formatDuration(ran)}`
+    return ran === null ? tr('Запускается') : tr('Ход идёт {0}', formatDuration(ran))
   }
   const working = since(subtasksStartedAt(card), now)
-  if (working !== null) return `Подзадачи идут ${formatDuration(working)}`
+  if (working !== null) return tr('Подзадачи идут {0}', formatDuration(working))
   const lines: string[] = []
-  if (timing.lastTurnMs !== null) lines.push(`Последний ход: ${formatApprox(timing.lastTurnMs)}`)
+  if (timing.lastTurnMs !== null) lines.push(tr('Последний ход: {0}', formatApprox(timing.lastTurnMs)))
   const updated = stamp(timing.updatedAt)
-  if (updated !== null) lines.push(`Обновлено: ${updated}`)
+  if (updated !== null) lines.push(tr('Обновлено: {0}', updated))
   return lines.length ? lines.join('\n') : null
 }

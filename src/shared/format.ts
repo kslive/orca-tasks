@@ -1,3 +1,4 @@
+import { tr, language } from './i18n.ts'
 // Времена, числа и подписи карточек — перенос client/tasks/cards/format.ts из Better Paseo
 // (MIT, © 2026 ABorakati) на русский язык. Чистые функции: их делят панель, воркер и тесты.
 
@@ -22,19 +23,19 @@ export function formatDuration(ms: number): string {
   const hours = Math.floor(total / 3600)
   const minutes = Math.floor((total % 3600) / 60)
   const seconds = total % 60
-  if (hours > 0) return minutes > 0 ? `${hours} ч ${minutes} мин` : `${hours} ч`
-  if (minutes > 0) return seconds > 0 ? `${minutes} мин ${seconds} с` : `${minutes} мин`
-  return `${seconds} с`
+  if (hours > 0) return minutes > 0 ? tr('{0} ч {1} мин', hours, minutes) : tr('{0} ч', hours)
+  if (minutes > 0) return seconds > 0 ? tr('{0} мин {1} с', minutes, seconds) : tr('{0} мин', minutes)
+  return tr('{0} с', seconds)
 }
 
 /** Целые минуты: «30 с», «4 мин», «1 ч 5 мин». */
 function coarse(ms: number): string {
   const safe = Math.max(0, ms)
-  if (safe < MINUTE) return `${Math.floor(safe / SECOND)} с`
+  if (safe < MINUTE) return tr('{0} с', Math.floor(safe / SECOND))
   const minutes = Math.floor(safe / MINUTE)
-  if (minutes < 60) return `${minutes} мин`
+  if (minutes < 60) return tr('{0} мин', minutes)
   const rest = minutes % 60
-  return rest > 0 ? `${Math.floor(minutes / 60)} ч ${rest} мин` : `${Math.floor(minutes / 60)} ч`
+  return rest > 0 ? tr('{0} ч {1} мин', Math.floor(minutes / 60), rest) : tr('{0} ч', Math.floor(minutes / 60))
 }
 
 /** Ожидание без слова «ждёт» (рядом уже значок часов): «4 мин». */
@@ -44,28 +45,28 @@ export function formatWaitLength(ms: number): string {
 
 /** Подсказка: «Ждёт уже 4 мин». */
 export function formatWaited(ms: number): string {
-  return `Ждёт уже ${coarse(ms)}`
+  return tr('Ждёт уже {0}', coarse(ms))
 }
 
 /** Сколько ждёт запрос: «Ждёт 4 мин». */
 export function formatWait(ms: number): string {
-  return `Ждёт ${coarse(ms)}`
+  return tr('Ждёт {0}', coarse(ms))
 }
 
 /** Округлённая длина последнего хода: «~8 мин»; не меньше минуты. */
 export function formatApprox(ms: number): string {
   const minutes = Math.max(1, Math.round(Math.max(0, ms) / MINUTE))
-  const body = minutes < 60 ? `${minutes} мин` : minutes % 60 ? `${Math.floor(minutes / 60)} ч ${minutes % 60} мин` : `${minutes / 60} ч`
+  const body = minutes < 60 ? tr('{0} мин', minutes) : minutes % 60 ? tr('{0} ч {1} мин', Math.floor(minutes / 60), minutes % 60) : tr('{0} ч', minutes / 60)
   return `~${body}`
 }
 
 /** Как давно: «только что», «5 мин назад», «3 ч назад», «2 дн. назад». */
 export function formatRelative(ms: number): string {
   const safe = Math.max(0, ms)
-  if (safe < MINUTE) return 'только что'
-  if (safe < HOUR) return `${Math.floor(safe / MINUTE)} мин назад`
-  if (safe < DAY) return `${Math.floor(safe / HOUR)} ч назад`
-  return `${Math.floor(safe / DAY)} дн. назад`
+  if (safe < MINUTE) return tr('только что')
+  if (safe < HOUR) return tr('{0} мин назад', Math.floor(safe / MINUTE))
+  if (safe < DAY) return tr('{0} ч назад', Math.floor(safe / HOUR))
+  return tr('{0} дн. назад', Math.floor(safe / DAY))
 }
 
 const pad = (value: number) => String(value).padStart(2, '0')
@@ -84,7 +85,7 @@ export function formatClockTime(at: number, now: number): string {
 
 /** Полная отметка: «5 дек. 14:32:10», с годом, если не этот. */
 export function formatFullStamp(at: Date, now: Date = new Date()): string {
-  const months = ['янв.', 'февр.', 'мар.', 'апр.', 'мая', 'июн.', 'июл.', 'авг.', 'сент.', 'окт.', 'нояб.', 'дек.']
+  const months = [tr('янв.'), tr('февр.'), tr('мар.'), tr('апр.'), tr('мая'), tr('июн.'), tr('июл.'), tr('авг.'), tr('сент.'), tr('окт.'), tr('нояб.'), tr('дек.')]
   const year = at.getFullYear() === now.getFullYear() ? '' : ` ${at.getFullYear()}`
   return `${at.getDate()} ${months[at.getMonth()]}${year} ${pad(at.getHours())}:${pad(at.getMinutes())}:${pad(at.getSeconds())}`
 }
@@ -155,6 +156,7 @@ export function tildePath(path: string, home?: string): string {
 
 /** «1 подзадача», «2 подзадачи», «5 подзадач». */
 export function plural(n: number, one: string, few: string, many: string): string {
+  if (language() === 'en') return n === 1 ? one : many
   const mod10 = n % 10
   const mod100 = n % 100
   if (mod10 === 1 && mod100 !== 11) return one
@@ -166,17 +168,17 @@ export function plural(n: number, one: string, few: string, many: string): strin
 export function formatCardError(error: string, provider: string): string {
   const text = error.trim()
   const claude = provider === 'claude' ? 'Claude: ' : ''
-  if (/monthly spend limit|org.s monthly usage limit|spend_limit_exceeded/i.test(text)) return `${claude}достигнут лимит расходов`
-  if (/weekly limit/i.test(text)) return `${claude}недельный лимит исчерпан`
-  if (/session limit|usage limit reached|usage_limit_exceeded|5-hour limit|out of extra usage|individual quota reached/i.test(text)) return `${claude}лимит использования исчерпан`
-  if (/credit balance is too low|credit_balance_exhausted/i.test(text)) return `${claude}на счёте мало средств`
-  if (/insufficient_quota/i.test(text)) return `${claude}недостаточно квоты`
-  if (/rate_limit_exceeded|rate_limit_error|rate limit (?:reached|exceeded)|too many requests/i.test(text)) return `${claude}слишком много запросов`
-  if (/context_length_exceeded|context window (?:is )?(?:full|exceeded)|prompt is too long|maximum context length/i.test(text)) return `${claude}контекст переполнен`
-  if (/invalid api key|authentication_error|authentication failed|unauthorized|please authenticate|token_expired|\b(?:http|status|api error:)\s*401\b/i.test(text)) return `${claude}нужно войти заново или проверить ключ API`
-  if (/permission_error|permission denied|forbidden|access denied|\b(?:http|status|api error:)\s*403\b/i.test(text)) return `${claude}нет доступа`
-  if (/model_not_found|resource_not_found|model (?:is )?(?:not found|unavailable)/i.test(text)) return 'Модель или ресурс недоступны'
-  if (/request_timeout|api.?timeout|timed? ?out|connection_failed|connection (?:closed|failed|refused|reset)|network error|econnreset|econnrefused|enotfound/i.test(text)) return 'Нет связи или истекло время ожидания'
-  if (/overloaded_error|server_overloaded|(?:api error:|http|status)\s*(?:500|502|503|504|529)\b/i.test(text)) return provider === 'claude' ? 'Claude временно недоступен' : 'Сервис временно недоступен'
+  if (/monthly spend limit|org.s monthly usage limit|spend_limit_exceeded/i.test(text)) return tr('{0}достигнут лимит расходов', claude)
+  if (/weekly limit/i.test(text)) return tr('{0}недельный лимит исчерпан', claude)
+  if (/session limit|usage limit reached|usage_limit_exceeded|5-hour limit|out of extra usage|individual quota reached/i.test(text)) return tr('{0}лимит использования исчерпан', claude)
+  if (/credit balance is too low|credit_balance_exhausted/i.test(text)) return tr('{0}на счёте мало средств', claude)
+  if (/insufficient_quota/i.test(text)) return tr('{0}недостаточно квоты', claude)
+  if (/rate_limit_exceeded|rate_limit_error|rate limit (?:reached|exceeded)|too many requests/i.test(text)) return tr('{0}слишком много запросов', claude)
+  if (/context_length_exceeded|context window (?:is )?(?:full|exceeded)|prompt is too long|maximum context length/i.test(text)) return tr('{0}контекст переполнен', claude)
+  if (/invalid api key|authentication_error|authentication failed|unauthorized|please authenticate|token_expired|\b(?:http|status|api error:)\s*401\b/i.test(text)) return tr('{0}нужно войти заново или проверить ключ API', claude)
+  if (/permission_error|permission denied|forbidden|access denied|\b(?:http|status|api error:)\s*403\b/i.test(text)) return tr('{0}нет доступа', claude)
+  if (/model_not_found|resource_not_found|model (?:is )?(?:not found|unavailable)/i.test(text)) return tr('Модель или ресурс недоступны')
+  if (/request_timeout|api.?timeout|timed? ?out|connection_failed|connection (?:closed|failed|refused|reset)|network error|econnreset|econnrefused|enotfound/i.test(text)) return tr('Нет связи или истекло время ожидания')
+  if (/overloaded_error|server_overloaded|(?:api error:|http|status)\s*(?:500|502|503|504|529)\b/i.test(text)) return provider === 'claude' ? tr('Claude временно недоступен') : tr('Сервис временно недоступен')
   return text
 }

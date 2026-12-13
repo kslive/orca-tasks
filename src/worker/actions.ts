@@ -1,3 +1,4 @@
+import { tr } from '../shared/i18n.ts'
 // Действия с карточками — перенос логики actions/index.ts Better Paseo (MIT, © 2026 ABorakati)
 // на мост Orca. Открыть (и снять «непрочитано»), Стоп с проверкой за 10 с, Разрешить/Отклонить,
 // Прочитано / Оставить непрочитанным, Архив (только эта или всё дерево), Вернуть из архива,
@@ -61,10 +62,10 @@ function sessionOf(card: TaskCard): string {
 export async function runAction(request: ActionRequest, cards: readonly TaskCard[], deps: ActionDeps): Promise<ActionResult> {
   const byId = new Map(cards.map((card) => [card.id, card]))
   const card = byId.get(request.id)
-  if (!card) refuse('Задача не найдена — обновите доску')
+  if (!card) refuse(tr('Задача не найдена — обновите доску'))
   const caps = card.caps
   const allowed = (name: keyof NonNullable<TaskCard['caps']>) => {
-    if (!caps?.[name]) refuse('Это действие для этой задачи недоступно')
+    if (!caps?.[name]) refuse(tr('Это действие для этой задачи недоступно'))
   }
 
   switch (request.action) {
@@ -85,9 +86,9 @@ export async function runAction(request: ActionRequest, cards: readonly TaskCard
     case 'approve': {
       allowed('approve')
       const permission = card.permission
-      if (!permission) refuse('Запрос уже не ждёт ответа')
+      if (!permission) refuse(tr('Запрос уже не ждёт ответа'))
       const button = permissionButtons(permission).find((item) => item.key === request.buttonKey)
-      if (!button) refuse('Нет такой кнопки')
+      if (!button) refuse(tr('Нет такой кнопки'))
       if (button.kind === 'open') {
         await deps.revealChat(card.sessionId)
         return { ok: true }
@@ -97,10 +98,10 @@ export async function runAction(request: ActionRequest, cards: readonly TaskCard
     }
     case 'stop': {
       const targets = stopTargets(card, request.withChildren === true, (id) => byId.get(id))
-      if (targets.length === 0) refuse('Останавливать нечего')
+      if (targets.length === 0) refuse(tr('Останавливать нечего'))
       for (const id of targets) {
         const target = byId.get(id)
-        if (!target?.caps?.stop) refuse('Остановить эту задачу отсюда нельзя')
+        if (!target?.caps?.stop) refuse(tr('Остановить эту задачу отсюда нельзя'))
       }
       await Promise.all(targets.map((id) => deps.stopChat(byId.get(id)!.sessionId)))
       // Принятый Стоп должен проявиться в состоянии за 10 с, иначе он не сработал.
@@ -135,18 +136,18 @@ export async function runAction(request: ActionRequest, cards: readonly TaskCard
     }
     case 'unarchive': {
       allowed('unarchive')
-      if (!card.providerSessionId || !card.location.workspaceId) refuse('У этой задачи нет сессии для возврата')
+      if (!card.providerSessionId || !card.location.workspaceId) refuse(tr('У этой задачи нет сессии для возврата'))
       await deps.resume({ workspaceId: card.location.workspaceId, agent: card.provider, sessionId: card.providerSessionId })
-      return { ok: true, message: 'Сессия открыта заново в терминале' }
+      return { ok: true, message: tr('Сессия открыта заново в терминале') }
     }
     case 'rename': {
       allowed('rename')
       const title = (request.title ?? '').replace(/\s+/g, ' ').trim()
-      if (!title) refuse('Название не может быть пустым')
-      if (title.length > 200) refuse('Слишком длинное название')
+      if (!title) refuse(tr('Название не может быть пустым'))
+      if (title.length > 200) refuse(tr('Слишком длинное название'))
       await deps.renameChat(card.sessionId, title, card.remote ? { id: card.hostId ?? '', environment: deps.hostEnvironment(card.hostId) } : null)
       return { ok: true }
     }
   }
-  refuse('Неизвестное действие')
+  refuse(tr('Неизвестное действие'))
 }

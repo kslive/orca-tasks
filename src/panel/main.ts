@@ -1,3 +1,5 @@
+import { connectPanelLanguage } from './locale-panel.ts'
+import { tr } from '../shared/i18n.ts'
 // Панель «Задачи» в правой боковой панели Orca. Доску строит воркер (`tasks.board`), панель
 // перерисовывает её по `tasks.changed`, считает таймеры каждую секунду и шлёт действия
 // (`tasks.action`). Доска — колонки рядом, как у Better Paseo; уже 420 px — вкладки колонок.
@@ -57,7 +59,7 @@ let laneChosen = false
 function errorText(error: unknown): string {
   if (error && typeof error === 'object' && 'message' in error) {
     const message = String((error as { message: unknown }).message)
-    return message.replace(/^Error:\s*/, '') || 'Не получилось'
+    return message.replace(/^Error:\s*/, '') || tr('Не получилось')
   }
   return String(error)
 }
@@ -255,7 +257,7 @@ async function loadBoard(): Promise<void> {
     }
     if (document.activeElement?.id !== 'q') query = board.filters.query
   } catch (error) {
-    model.error = `Доска не загрузилась: ${errorText(error)}`
+    model.error = tr('Доска не загрузилась: {0}', errorText(error))
   }
   model.loading = false
   boardLoading = false
@@ -290,7 +292,7 @@ async function setFilters(next: BoardFilters): Promise<void> {
   try {
     await orca.plugin.request('tasks.filters.set', { filters: next as unknown as Record<string, never> })
   } catch (error) {
-    model.error = `Фильтры не применились: ${errorText(error)}`
+    model.error = tr('Фильтры не применились: {0}', errorText(error))
   }
   await loadBoard()
 }
@@ -366,7 +368,7 @@ async function act(id: string, action: string, extra: Record<string, string | bo
   render()
   try {
     const result = (await orca.plugin.request('tasks.action', { id, action, ...extra }, { timeoutMs: 45_000 })) as { ok: boolean; message?: string }
-    if (!result.ok) notify(result.message ?? 'Не получилось', 'error', id)
+    if (!result.ok) notify(result.message ?? tr('Не получилось'), 'error', id)
     else if (result.message) notify(result.message, 'ok', id)
     if (action === 'rename') model.renaming = false
   } catch (error) {
@@ -412,7 +414,7 @@ async function copy(text: string, id?: string): Promise<void> {
     }
   }
   model.menu = null
-  notify(done ? 'Скопировано' : 'Не удалось скопировать', done ? 'ok' : 'error', id)
+  notify(done ? tr('Скопировано') : tr('Не удалось скопировать'), done ? 'ok' : 'error', id)
   render()
 }
 
@@ -456,7 +458,7 @@ async function writeView(next: Record<string, string | boolean>): Promise<void> 
   try {
     for (const [key, value] of changes) await orca.settings.set(key, value)
   } catch (error) {
-    notify(`Настройка не сохранилась: ${errorText(error)}`, 'error')
+    notify(tr('Настройка не сохранилась: {0}', errorText(error)), 'error')
     await loadView()
   }
   viewWrites -= 1
@@ -775,6 +777,7 @@ document.addEventListener(
   true
 )
 
+connectPanelLanguage(render, { ru: 'Задачи', en: 'Tasks' })
 render()
 void loadLanes().then(() => {
   render()

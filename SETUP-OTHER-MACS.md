@@ -1,6 +1,10 @@
+**English** · [Russian](SETUP-OTHER-MACS.ru.md)
+
 # Tasks on paired Macs
 
 Tasks combines the chats on this Mac with the boards of all paired Macs inside Orca. Repeat the sharing setup on every Mac whose history and subtasks you want to see.
+
+The viewing panel uses its own language preference. Chat content and Mac names keep their original spelling.
 
 ## On the Mac sharing its data
 
@@ -9,7 +13,7 @@ Tasks combines the chats on this Mac with the boards of all paired Macs inside O
 3. In the checkout, run the following commands. Use a separate, clean folder with no edits.
 
 ```sh
-git switch --detach v1.0.1
+git switch --detach v1.1.0
 orca plugin validate . --json
 orca plugin dev load "$PWD" --json
 ```
@@ -18,7 +22,7 @@ Review the access request and use Orca’s exact approval command if you accept 
 
 ## On the viewing Mac
 
-Open **Задачи** and check the host label. The viewing Mac can use a normal Git installation. The sharing Mac needs a development folder because Orca’s `plugin dev request` accepts only development workers.
+Open **Tasks → All Macs** and check the host label. The viewing Mac can use a normal Git installation. The sharing Mac needs a development folder because Orca’s `plugin dev request` accepts only development workers.
 
 A limited view means the remote worker did not return a full board. An offline label means the last snapshot may be stale.
 

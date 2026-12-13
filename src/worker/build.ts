@@ -1,3 +1,4 @@
+import { tr, language } from '../shared/i18n.ts'
 // Из фактов Orca — карточки доски. Перенос buildBaseCard и refreshFinalCard из
 // client/tasks/data/index.ts Better Paseo (MIT, © 2026 ABorakati): базовая карточка по правилам
 // classifyAgent, затем те же модификаторы в том же порядке, дети раньше родителя.
@@ -148,7 +149,7 @@ const PROVIDER_LABELS: Record<string, string> = {
 }
 
 export function providerLabel(provider: string): string {
-  return PROVIDER_LABELS[provider] ?? (provider ? provider[0]!.toUpperCase() + provider.slice(1) : 'Агент')
+  return PROVIDER_LABELS[provider] ?? (provider ? provider[0]!.toUpperCase() + provider.slice(1) : tr('Агент'))
 }
 
 /** «claude-opus-5-5» → «Opus 5.5», «zai/glm-5.4» → «glm-5.4», «gpt-6.2-sol» как есть. */
@@ -246,7 +247,7 @@ interface BaseEntry {
 function permissionOf(approvals: Approval[] | undefined, asking: boolean): TaskPermission | null {
   const first = approvals?.[0]
   if (!first) {
-    return asking ? { requestId: '', kind: 'other', title: 'Ждёт ответа в чате', summary: null, actions: [], remaining: 0 } : null
+    return asking ? { requestId: '', kind: 'other', title: tr('Ждёт ответа в чате'), summary: null, actions: [], remaining: 0 } : null
   }
   const kinds = first.actions.map((action) => action.kind ?? '')
   const question = /question|вопрос/i.test(first.title) && first.actions.length === 0
@@ -303,7 +304,7 @@ function baseEntry(
 
   const classification = classifyOrcaChat({ live, state: ownTurnDone ? 'done' : state, pendingApprovals: approvals?.length ?? 0, unread, turnFailed: false, closed })
   const provider = row?.agent ?? detail?.provider ?? 'agent'
-  const title = oneLine(row?.title || detail?.title || detail?.firstPrompt, 200) ?? 'Без названия'
+  const title = oneLine(row?.title || detail?.title || detail?.firstPrompt, 200) ?? tr('Без названия')
   const projectName = workspace?.project ?? null
   const branch = workspace?.branch ?? null
   const workspaceTitle = workspace?.name ?? row?.workspaceName ?? null
@@ -327,7 +328,7 @@ function baseEntry(
   const turnSpan = turn && turnEnd !== null ? { startedAt: turn.startedAt, endedAt: turnEnd } : undefined
   const failed = turn?.outcome === 'failure' && turnEnd !== null
   const turnError: TurnError | undefined = failed
-    ? { endedAt: turnEnd!, message: oneLine(detail?.lastReply, 300) ?? 'Ход завершился с ошибкой' }
+    ? { endedAt: turnEnd!, message: oneLine(detail?.lastReply, 300) ?? tr('Ход завершился с ошибкой') }
     : undefined
   const cancelled = (turn?.outcome === 'cancellation' || turn?.outcome === 'interruption') && !working && !asking
 
@@ -398,7 +399,7 @@ function baseEntry(
     usage: session
       ? { inputTokens: null, cachedInputTokens: null, outputTokens: null, totalCostUsd: null, totalTokens: session.totalTokens, messageCount: session.messageCount }
       : null,
-    error: cancelled ? 'Остановлено вручную' : null,
+    error: cancelled ? tr('Остановлено вручную') : null,
     ...(cancelled ? { stoppedManually: true } : null),
     permission,
     parent: null,
@@ -455,7 +456,7 @@ function childRow(child: TaskCard): TaskChild {
   }
 }
 
-const compareText = (left: string, right: string) => left.localeCompare(right, 'ru', { numeric: true, sensitivity: 'base' })
+const compareText = (left: string, right: string) => left.localeCompare(right, language(), { numeric: true, sensitivity: 'base' })
 
 /** Все карточки этого Мака: живые чаты и терминалы, закрытые чаты (архив), дерево оркестрации. */
 export function buildLocalCards(facts: LocalFacts): TaskCard[] {
@@ -583,7 +584,7 @@ export function historyCard(session: HistorySession, facts: Pick<LocalFacts, 'ho
     paneKey: null,
     terminalId: null,
     providerSessionId: session.sessionId,
-    title: oneLine(session.title, 200) ?? 'Без названия',
+    title: oneLine(session.title, 200) ?? tr('Без названия'),
     lane: 'archived',
     status: 'archived',
     provider: session.agent,

@@ -1,3 +1,4 @@
+import { language } from './i18n.ts'
 // Доска из всех карточек: колонки с окном истории, карточки субагентов, фильтры и поиск, счётчики
 // и списки для фильтров. Порядок шагов как у getSnapshot Better Paseo (MIT, © 2026 ABorakati):
 // колонки → карточки субагентов → фильтры.
@@ -24,7 +25,7 @@ function facet(cards: readonly TaskCard[], key: (card: TaskCard) => { id: string
     if (item) item.count += 1
     else out.set(value.id, { ...value, count: 1 })
   }
-  return [...out.values()].sort((left, right) => right.count - left.count || left.label.localeCompare(right.label, 'ru'))
+  return [...out.values()].sort((left, right) => right.count - left.count || left.label.localeCompare(right.label, language()))
 }
 
 export function composeBoard(

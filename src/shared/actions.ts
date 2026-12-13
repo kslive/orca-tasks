@@ -1,3 +1,4 @@
+import { tr } from './i18n.ts'
 // Чистая логика действий и навигации — перенос из Better Paseo (MIT, © 2026 ABorakati):
 // actions/stop-targets.ts, actions/archive-scope.ts, actions/index.ts (кнопки разрешения,
 // текст подтверждения Стопа), cards/detail-model.ts (порядок разделов подробностей),
@@ -41,15 +42,15 @@ export function stopTargets(card: TaskCard, withChildren: boolean, cardById: (id
 /** Подпись подтверждения: кого именно остановит второе нажатие. */
 export function stopConfirmText(targets: { self: boolean; children: number }): { title: string; confirm: string } {
   const { self, children } = targets
-  const sub = `${children} ${plural(children, 'подзадачу', 'подзадачи', 'подзадач')}`
+  const sub = `${children} ${plural(children, tr('подзадачу'), tr('подзадачи'), tr('подзадач'))}`
   return {
-    title: !self ? `Остановить ${sub}?` : children > 0 ? `Остановить задачу и ${sub}?` : 'Остановить задачу?',
-    confirm: children > 0 ? 'Точно остановить все?' : 'Точно остановить?'
+    title: !self ? tr('Остановить {0}?', sub) : children > 0 ? tr('Остановить задачу и {0}?', sub) : tr('Остановить задачу?'),
+    confirm: children > 0 ? tr('Точно остановить все?') : tr('Точно остановить?')
   }
 }
 
 export function stillRunningMessage(count: number): string {
-  return count === 1 ? 'Стоп отправлен, но задача ещё идёт' : `Стоп отправлен, но ещё идут задачи: ${count}`
+  return count === 1 ? tr('Стоп отправлен, но задача ещё идёт') : tr('Стоп отправлен, но ещё идут задачи: {0}', count)
 }
 
 // ── Архив ──────────────────────────────────────────────────────────────────────────────────
@@ -87,16 +88,16 @@ export interface PermissionButton {
   action: TaskPermissionAction | { behavior: 'allow' | 'deny'; id: null }
 }
 
-const ACTION_RU: Record<string, string> = { Allow: 'Разрешить', Deny: 'Отклонить', Reject: 'Отклонить', Dismiss: 'Отклонить', Implement: 'Выполнить', Approve: 'Разрешить' }
+const ACTION_RU: Record<string, string> = { get Allow() { return tr('Разрешить') }, get Deny() { return tr('Отклонить') }, get Reject() { return tr('Отклонить') }, get Dismiss() { return tr('Отклонить') }, get Implement() { return tr('Выполнить') }, get Approve() { return tr('Разрешить') } }
 
 /** Кнопки первого запроса: вопрос и неизвестный запрос отвечаются в чате, остальные — Разрешить/Отклонить. */
 export function permissionButtons(permission: TaskPermission): PermissionButton[] {
   if (permission.kind === 'question' || permission.kind === 'other') {
-    return [{ key: 'open', label: 'Ответить', variant: 'primary', kind: 'open', action: { behavior: 'deny', id: null } }]
+    return [{ key: 'open', label: tr('Ответить'), variant: 'primary', kind: 'open', action: { behavior: 'deny', id: null } }]
   }
   // Orca примет такой ответ только от человека в чате: не делаем вид, что можно отсюда.
   if (permission.personOnly) {
-    return [{ key: 'open', label: 'Открыть чат', variant: 'primary', kind: 'open', action: { behavior: 'deny', id: null } }]
+    return [{ key: 'open', label: tr('Открыть чат'), variant: 'primary', kind: 'open', action: { behavior: 'deny', id: null } }]
   }
   if (permission.actions.length > 0) {
     return permission.actions.map((action) => ({
@@ -108,8 +109,8 @@ export function permissionButtons(permission: TaskPermission): PermissionButton[
     }))
   }
   return [
-    { key: 'allow', label: 'Разрешить', variant: 'primary', kind: 'respond', action: { behavior: 'allow', id: null } },
-    { key: 'deny', label: 'Отклонить', variant: 'secondary', kind: 'respond', action: { behavior: 'deny', id: null } }
+    { key: 'allow', label: tr('Разрешить'), variant: 'primary', kind: 'respond', action: { behavior: 'allow', id: null } },
+    { key: 'deny', label: tr('Отклонить'), variant: 'secondary', kind: 'respond', action: { behavior: 'deny', id: null } }
   ]
 }
 
@@ -134,7 +135,7 @@ export function permissionResponse(action: PermissionButton['action']):
 
 /** «+N ещё» за первым запросом. */
 export function moreRequestsText(permission: TaskPermission): string | null {
-  return permission.remaining > 0 ? `+${permission.remaining} ещё` : null
+  return permission.remaining > 0 ? tr('+{0} ещё', permission.remaining) : null
 }
 
 // ── Подробности ────────────────────────────────────────────────────────────────────────────
@@ -195,9 +196,9 @@ export function countParts(counts: { needsInput: number; running: number; review
 }
 
 const COUNT_TEXT: Record<CountPart['lane'], (n: number) => string> = {
-  needs_input: (n) => `${n} ${plural(n, 'ждёт', 'ждут', 'ждут')}`,
-  running: (n) => `${n} в работе`,
-  review: (n) => `${n} проверить`
+  needs_input: (n) => `${n} ${plural(n, tr('ждёт'), tr('ждут'), tr('ждут'))}`,
+  running: (n) => tr('{0} в работе', n),
+  review: (n) => tr('{0} проверить', n)
 }
 
 export function countText(part: CountPart): string {
@@ -219,15 +220,15 @@ export function statusItems(
   const input = parts.find((part) => part.lane === 'needs_input')
   const rest = parts.filter((part) => part.lane !== 'needs_input')
   const lines = [
-    `Ждут ответа: ${counts.needsInput}`,
-    `В работе: ${counts.running}`,
-    `Проверить: ${counts.review}`,
-    ...(hidden > 0 ? [`Скрыто фильтрами: ${hidden}`] : []),
-    'Нажмите, чтобы открыть задачи.'
+    tr('Ждут ответа: {0}', counts.needsInput),
+    tr('В работе: {0}', counts.running),
+    tr('Проверить: {0}', counts.review),
+    ...(hidden > 0 ? [tr('Скрыто фильтрами: {0}', hidden)] : []),
+    tr('Нажмите, чтобы открыть задачи.')
   ]
-  const tooltip = `Задачи\n${lines.join('\n')}`
+  const tooltip = tr('Задачи\n{0}', lines.join('\n'))
   return {
     input: { visible: input !== undefined, text: input ? countText(input) : '', tooltip },
-    main: { text: rest.length ? rest.map(countText).join(' · ') : 'Задачи', tooltip }
+    main: { text: rest.length ? rest.map(countText).join(' · ') : tr('Задачи'), tooltip }
   }
 }

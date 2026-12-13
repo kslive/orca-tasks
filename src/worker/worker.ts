@@ -1,3 +1,5 @@
+import { connectWorkerLanguage } from '../shared/locale-worker.ts'
+import { tr } from '../shared/i18n.ts'
 // Воркер «Задач»: собирает все чаты и агентов этого Мака (и задачи других Маков), строит доску,
 // отвечает панели, держит числа в строке состояния и отдаёт свой снимок другим Макам
 // (tasks.snapshot). Перенос доски «Tasks» плагина Better Paseo (MIT, © 2026 ABorakati).
@@ -128,11 +130,11 @@ export default function activate(orca: OrcaWorkerApi): void {
     if (key === lastStatus) return
     lastStatus = key
     const report = (error: unknown) => {
-      if ((error as { code?: string }).code !== 'rate_limited') orca.log(`tasks: строка состояния: ${describe(error)}`)
+      if ((error as { code?: string }).code !== 'rate_limited') orca.log(tr('tasks: строка состояния: {0}', describe(error)))
       lastStatus = ''
     }
     void orca.host
-      .call('statusBar.update', { id: 'input', text: items.input.text || 'Ждут', icon: 'bell', tone: 'warning', tooltip: items.input.tooltip, visible: items.input.visible })
+      .call('statusBar.update', { id: 'input', text: items.input.text || tr('Ждут'), icon: 'bell', tone: 'warning', tooltip: items.input.tooltip, visible: items.input.visible })
       .catch(report)
     void orca.host
       .call('statusBar.update', { id: 'tasks', text: items.main.text, icon: 'layers', tone: 'neutral', tooltip: items.main.tooltip, visible: true })
@@ -167,7 +169,7 @@ export default function activate(orca: OrcaWorkerApi): void {
         remoteHosts = hosts.filter((host) => host.environment !== null).map(toHost)
         for (const id of remotes.keys()) if (!remoteHosts.some((host) => host.id === id)) remotes.delete(id)
       } catch (error) {
-        orca.log(`tasks: список Маков не прочитан: ${describe(error)}`)
+        orca.log(tr('tasks: список Маков не прочитан: {0}', describe(error)))
       }
     }
     await Promise.all(
@@ -193,14 +195,14 @@ export default function activate(orca: OrcaWorkerApi): void {
       try {
         await refreshLocal()
       } catch (error) {
-        orca.log(`tasks: обновление не удалось: ${describe(error)}`)
+        orca.log(tr('tasks: обновление не удалось: {0}', describe(error)))
       }
       const remoteDue = Date.now() - remoteAt > (panelActive() ? REMOTE_ACTIVE_MS : REMOTE_IDLE_MS)
       if (withRemotes || remoteDue) {
         try {
           await refreshRemotes()
         } catch (error) {
-          orca.log(`tasks: другие Маки: ${describe(error)}`)
+          orca.log(tr('tasks: другие Маки: {0}', describe(error)))
         }
       }
       publish()
@@ -237,10 +239,12 @@ export default function activate(orca: OrcaWorkerApi): void {
     try {
       settings = parseSettings((await orca.settings.get()) as Record<string, unknown>)
     } catch (error) {
-      orca.log(`tasks: настройки не прочитаны: ${describe(error)}`)
+      orca.log(tr('tasks: настройки не прочитаны: {0}', describe(error)))
     }
   }
-  orca.settings.onDidChange(() => {
+  stopLanguage = connectWorkerLanguage(orca, () => publish(true))
+  orca.settings.onDidChange((event) => {
+    if (event.key === 'language') return
     void loadSettings().then(() => publish(true))
   })
   const loadFilters = async (): Promise<void> => {
@@ -303,9 +307,9 @@ export default function activate(orca: OrcaWorkerApi): void {
   orca.panels.handle('tasks.details', async (input): Promise<DetailView> => {
     seen()
     const id = (input as { id?: unknown } | undefined)?.id
-    if (typeof id !== 'string') throw new InvalidParams('Нужен id задачи')
+    if (typeof id !== 'string') throw new InvalidParams(tr('Нужен id задачи'))
     const card = findCard(id)
-    if (!card) throw new InvalidParams('Задача не найдена — обновите доску')
+    if (!card) throw new InvalidParams(tr('Задача не найдена — обновите доску'))
     const children = card.children.map((child) => findCard(child.id)).filter((child): child is TaskCard => child !== undefined)
     let texts: DetailView['texts'] = null
     const wantTexts = (input as { texts?: unknown } | undefined)?.texts !== false
@@ -315,7 +319,7 @@ export default function activate(orca: OrcaWorkerApi): void {
         try {
           texts = await chatTexts(card.sessionId, { id: host.id, label: host.label, environment: host.environment })
         } catch (error) {
-          orca.log(`tasks: тексты чата не прочитаны: ${describe(error)}`)
+          orca.log(tr('tasks: тексты чата не прочитаны: {0}', describe(error)))
         }
       }
     }
@@ -347,7 +351,7 @@ export default function activate(orca: OrcaWorkerApi): void {
   orca.panels.handle('tasks.action', async (input) => {
     seen()
     const request = (input ?? {}) as Partial<ActionRequest>
-    if (typeof request.id !== 'string' || !ACTIONS.includes(request.action as ActionName)) throw new InvalidParams('Неверное действие')
+    if (typeof request.id !== 'string' || !ACTIONS.includes(request.action as ActionName)) throw new InvalidParams(tr('Неверное действие'))
     const cards = board(Number.MAX_SAFE_INTEGER).visible
     const known = new Map(allCards().map((card) => [card.id, card]))
     for (const card of cards) known.set(card.id, card)
@@ -365,7 +369,7 @@ export default function activate(orca: OrcaWorkerApi): void {
     try {
       await orca.storage.set(FILTERS_KEY, { query: '', workspaceIds: filters.workspaceIds, providers: filters.providers, hosts: filters.hosts ?? [] })
     } catch (error) {
-      orca.log(`tasks: фильтры не сохранены: ${describe(error)}`)
+      orca.log(tr('tasks: фильтры не сохранены: {0}', describe(error)))
     }
     publish(true)
     return { version }
@@ -374,7 +378,7 @@ export default function activate(orca: OrcaWorkerApi): void {
   orca.panels.handle('tasks.lane.set', (input) => {
     seen()
     const lane = (input as { lane?: unknown } | undefined)?.lane
-    if (!LANE_ORDER.includes(lane as LaneId)) throw new InvalidParams('Нет такой колонки')
+    if (!LANE_ORDER.includes(lane as LaneId)) throw new InvalidParams(tr('Нет такой колонки'))
     rememberedLane = lane as LaneId
     return { ok: true }
   })
@@ -382,7 +386,7 @@ export default function activate(orca: OrcaWorkerApi): void {
   // Копирование из панели, если буфер обмена в рамке недоступен.
   orca.panels.handle('tasks.copy', async (input) => {
     const text = (input as { text?: unknown } | undefined)?.text
-    if (typeof text !== 'string' || text.length > 200_000) throw new InvalidParams('Нечего копировать')
+    if (typeof text !== 'string' || text.length > 200_000) throw new InvalidParams(tr('Нечего копировать'))
     await new Promise<void>((resolve, reject) => {
       const child = execFile('/usr/bin/pbcopy', [], { timeout: 5_000 }, (error) => (error ? reject(error) : resolve()))
       child.stdin?.end(text)
@@ -421,26 +425,28 @@ export default function activate(orca: OrcaWorkerApi): void {
   orca.commands.register('open', async () => {
     const cli = orcaCliPath()
     if (!cli) {
-      orca.log('tasks: не нашёл CLI Orca, панель не открыть')
+      orca.log(tr('tasks: не нашёл CLI Orca, панель не открыть'))
       return
     }
     await new Promise<void>((resolve) => {
       execFile(cli, ['plugin', 'open', installedKey('tasks'), '--panel', PANEL_ID, '--json'], { timeout: 15_000 }, (error) => {
-        if (error) orca.log(`tasks: панель не открылась: ${describe(error)}`)
+        if (error) orca.log(tr('tasks: панель не открылась: {0}', describe(error)))
         resolve()
       })
     })
   })
 
   void Promise.all([loadSettings(), loadFilters()]).then(() => {
-    orca.log(`tasks: воркер запущен (Node ${process.version})`)
+    orca.log(tr('tasks: воркер запущен (Node {0})', process.version))
     void refresh(true).finally(() => {
       if (!stopped) loopTimer = setTimeout(loop, IDLE_MS)
     })
   })
 }
 
+let stopLanguage = () => {}
 export function deactivate(): void {
+  stopLanguage()
   stopped = true
   if (loopTimer) clearTimeout(loopTimer)
   loopTimer = null
