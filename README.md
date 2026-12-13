@@ -2,15 +2,17 @@
 
 # Tasks for Orca
 
-**See which conversation needs you next.** Tasks turns Orca chats and agent sessions into a board that follows their actual state. Change a chat in Orca and its card moves with it.
+**See chats and agent sessions from all Macs connected to Orca on one board.** Find the next conversation that needs you. As work progresses, cards move from one column to the next.
 
-[Install](#install) · [Board controls](#board-controls) · [Paired Macs](SETUP-OTHER-MACS.md) · [Access and storage](#access-and-storage)
+[Install](#install) · [Board controls](#board-controls) · [All Macs](#one-board-across-macs) · [Pairing guide](SETUP-OTHER-MACS.md) · [Access and storage](#access-and-storage)
 
-## Read the board
+## One board across Macs
 
-A map designer is waiting for a choice. An agent is generating photo thumbnails. Two finished changes need review. The board keeps those signals separate, even when the chats live in different workspaces.
+Choose **Все Маки** to see local and remote chats side by side, or filter by Mac. A laptop icon and a name identify each remote card. Open the map designer’s question on one Mac while another Mac generates your photo thumbnails.
 
-![A wide board with sample chats grouped by input, running work, review and completion.](assets/detail.png)
+[Set up each Mac that shares a full board](SETUP-OTHER-MACS.md). The viewing Mac can use a standard GitHub install. Each sharing Mac needs a paired Orca connection and the Tasks worker loaded from a development folder. Without that worker, Orca can still show open chats when available.
+
+![One board with sample chats from paired Macs grouped by input, running work, review and completion.](assets/detail.png)
 
 | Lane | What belongs here |
 | --- | --- |
@@ -28,7 +30,7 @@ Copy the repository’s clone URL from **Code** on GitHub. Run the first line, p
 
 ```sh
 printf 'Git URL  ' && read -r repo
-orca plugin install "$repo" --ref v1.0.0 --json
+orca plugin install "$repo" --ref v1.0.1 --json
 ```
 
 Review the publisher and access in Orca’s response. If you accept them, run the approval command it prints. Private repositories require Git access on the Mac running Orca. Keep credentials out of the URL.

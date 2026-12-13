@@ -1,20 +1,20 @@
 # Tasks on paired Macs
 
-Open chats may appear as soon as Orca connects to another Mac. For history, subtasks and the full board, provision the remote worker below.
+Tasks combines the chats on this Mac with the boards of all paired Macs inside Orca. Repeat the sharing setup on every Mac whose history and subtasks you want to see.
 
 ## On the Mac sharing its data
 
-1. Connect the two installations using Orca’s remote server settings. Keep the pairing link private. Confirm the connection with `orca environment list --json`.
-2. Clone this repository on the sharing Mac. Use a clean, reviewed checkout at the same release as the viewing Mac.
-3. In the checkout, run the following commands.
+1. Connect this Mac to the viewing Mac in Orca’s remote server settings. Keep the pairing link private. Confirm the connection with `orca environment list --json`.
+2. Clone this repository on the sharing Mac and review the release you plan to use.
+3. In the checkout, run the following commands. Use a separate, clean folder with no edits.
 
 ```sh
-git switch --detach v1.0.0
+git switch --detach v1.0.1
 orca plugin validate . --json
 orca plugin dev load "$PWD" --json
 ```
 
-Review the access request and use Orca’s exact approval command if you accept it. The remote plugin key should be `local.tasks`. Keep the folder in place. Orca can run later changes to an approved development folder, so restrict write access and review updates before changing the checkout.
+Review the access request and use Orca’s exact approval command if you accept it. Check the result with `orca plugin list --json`. The remote plugin key should be `local.tasks`. Keep the folder in place. Orca can run later changes to an approved development folder, so restrict write access and review updates before changing the checkout.
 
 ## On the viewing Mac
 

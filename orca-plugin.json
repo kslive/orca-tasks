@@ -2,8 +2,8 @@
   "manifestVersion": 2,
   "id": "tasks",
   "name": "Tasks",
-  "version": "1.0.0",
-  "description": "See which Orca chats need a decision, which agents are working and what is ready to review across your workspaces.",
+  "version": "1.0.1",
+  "description": "See chats and agent sessions from all Macs connected to Orca on one board. Filter by Mac, spot requests for input and review finished work.",
   "engines": {
     "orca": ">=1.4.291"
   },
@@ -191,8 +191,8 @@
   "screenshots": [
     {
       "path": "assets/detail.png",
-      "alt": "A wide board showing sample chats in four columns for input, work in progress, review and completion.",
-      "caption": "Expand the sidebar to compare work across projects."
+      "alt": "A board with local and remote chats, grouped by status and labeled by Mac.",
+      "caption": "Compare tasks from all your paired Macs in Orca."
     }
   ]
 }
